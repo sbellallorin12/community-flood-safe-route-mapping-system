@@ -1,0 +1,101 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#101b27"><title>Community Flood Route System</title>
+<link rel="stylesheet" href="/style.css"><script src="/water.js" defer></script><script src="/app.js" defer></script>
+</head>
+<body>
+<canvas id="water" aria-hidden="true"></canvas>
+<div class="shell">
+<header class="topbar">
+  <div class="brand"><img class="seal" src="/pup.webp" alt="Polytechnic University of the Philippines" width="60" height="60"><div><strong>Community Flood Incident and<br>Safe Route Mapping System</strong><small>Polytechnic University of the Philippines</small></div></div>
+  <div class="page-title"><h1 id="page-title">Dashboard</h1><p id="page-description">Overview of the road network, reported conditions and available routes.</p></div>
+</header>
+<aside class="sidebar">
+  <button class="nav selected" data-page="dashboard"><span class="nav-icon">⌂</span>Dashboard</button>
+  <button class="nav" data-page="route"><span class="nav-icon">⌕</span>Find Available Route</button>
+  <button class="nav" data-page="network"><span class="nav-icon">⑂</span>Road Network</button>
+  <button class="nav" data-page="status"><span class="nav-icon">⚠</span>Update Road Status</button>
+  <button class="nav" data-page="location"><span class="nav-icon">⊕</span>Add Location</button>
+  <button class="nav" data-page="road"><span class="nav-icon">↝</span>Connect Locations</button>
+  <div class="nav-divider"></div>
+  <button class="nav" data-page="pin"><span class="nav-icon">♙</span>Authorization PIN</button>
+  <div class="side-note"><span>ⓘ</span><div>Editing locations, roads and incident reports requires the authorization PIN.<small id="pin-state">Checking authorization…</small></div></div>
+</aside>
+<main>
+  <div id="global-error" class="notice error" role="alert" hidden></div>
+  <section class="stats" aria-label="Network statistics">
+    <article class="stat neutral"><div class="stat-icon">▥</div><div><span>Total Roads</span><div class="stat-value" id="total-roads">—</div></div></article>
+    <article class="stat green"><div class="stat-icon">✓</div><div><span>Passable</span><div class="stat-value"><b id="passable">—</b> <small id="passable-percent"></small></div></div></article>
+    <article class="stat red"><div class="stat-icon">×</div><div><span>Flooded</span><div class="stat-value"><b id="flooded">—</b> <small id="flooded-percent"></small></div></div></article>
+    <article class="stat amber"><div class="stat-icon">⚠</div><div><span>Temporarily<br>Inaccessible</span><div class="stat-value"><b id="blocked">—</b> <small id="blocked-percent"></small></div></div></article>
+    <article class="stat neutral"><div class="stat-icon">◎</div><div><span>Total Locations</span><div class="stat-value" id="total-locations">—</div></div></article>
+  </section>
+  <div class="workspace">
+    <section class="panel control-panel">
+      <div id="form-panel" aria-live="polite"></div>
+      <form id="route-form" class="tool-view" data-view="route">
+        <h2><span class="heading-icon">⌕</span> Find Available Route</h2>
+        <p class="intro">Find the shortest path through passable connections. The blue line links the selected locations.</p>
+        <label for="start">Start Location</label><select id="start" name="start" required></select>
+        <label for="end">Destination</label><select id="end" name="end" required></select>
+        <button class="primary" type="submit">↝ &nbsp; Find Available Route</button>
+        <div id="route-result" class="route-result" role="status"><h3>Plan a route</h3><p>Select your starting point and destination to see the available path.</p></div>
+      </form>
+      <div id="network-view" class="tool-view" data-view="network" hidden>
+        <h2><span class="heading-icon">⑂</span> Road Network</h2><p class="intro">Inspect connections, distances and latest report times.</p>
+        <label for="road-search">Search locations</label><input id="road-search" type="search" placeholder="Search road endpoints…">
+        <label for="road-filter">Status</label><select id="road-filter"><option value="">All statuses</option><option>Passable</option><option>Flooded</option><option>Temporarily Inaccessible</option></select>
+        <div id="road-list" class="road-list"></div>
+      </div>
+      <form data-view="status" class="tool-view mutation" hidden>
+        <h2><span class="heading-icon">⚠</span> Update Road Status</h2><p class="intro">Record a reported condition for an existing connection.</p>
+        <label for="status-a">First location</label><select id="status-a" name="a" required></select>
+        <label for="status-b">Connected location</label><select id="status-b" name="b" required></select>
+        <label for="status">Reported status</label><select name="status" id="status" required><option>Passable</option><option>Flooded</option><option>Temporarily Inaccessible</option></select>
+        <label for="status-pin">Authorization PIN</label><input id="status-pin" name="pin" type="password" required autocomplete="off">
+        <button class="primary" type="submit">Save road status</button><div class="feedback" role="status"></div>
+      </form>
+      <form data-view="location" class="tool-view mutation" hidden>
+        <h2><span class="heading-icon">⊕</span> Add Location</h2><p class="intro">Add a vertex to the network. Coordinates are optional; select a point on the map or enter them manually.</p>
+        <label for="location-name">Location name</label><input id="location-name" name="name" placeholder="e.g. Barangay Hall" required maxlength="120">
+        <button type="button" class="secondary" id="pick-map">◎ Select point on map</button>
+        <div class="field-row"><div><label for="lat">Latitude</label><input name="lat" id="lat" type="number" step="any" min="-85" max="85" placeholder="14.59"></div><div><label for="lon">Longitude</label><input name="lon" id="lon" type="number" step="any" min="-180" max="180" placeholder="120.98"></div></div>
+        <label for="location-pin">Authorization PIN</label><input id="location-pin" name="pin" type="password" required autocomplete="off">
+        <button class="primary" type="submit">Add location</button><div class="feedback" role="status"></div>
+      </form>
+      <form data-view="road" class="tool-view mutation" hidden>
+        <h2><span class="heading-icon">↝</span> Connect Locations</h2><p class="intro">Create an undirected, weighted road between two existing locations.</p>
+        <label for="road-a">First location</label><select id="road-a" name="a" required></select>
+        <label for="road-b">Second location</label><select id="road-b" name="b" required></select>
+        <label for="distance">Distance (km)</label><input id="distance" name="distance" type="number" min="0.000001" step="any" required placeholder="0.50">
+        <label for="road-pin">Authorization PIN</label><input id="road-pin" name="pin" type="password" required autocomplete="off">
+        <button class="primary" type="submit">Connect locations</button><div class="feedback" role="status"></div>
+      </form>
+      <form data-view="pin" class="tool-view mutation" hidden>
+        <h2><span class="heading-icon">♙</span> Authorization PIN</h2><p class="intro" id="pin-intro">Create a PIN to protect network editing.</p>
+        <div id="old-pin-row"><label for="old-pin">Current PIN</label><input id="old-pin" name="pin" type="password" autocomplete="off"></div>
+        <label for="new-pin">New PIN</label><input name="new_pin" id="new-pin" type="password" minlength="4" required autocomplete="new-password">
+        <label for="confirm-pin">Confirm new PIN</label><input name="confirm_pin" id="confirm-pin" type="password" minlength="4" required autocomplete="new-password">
+        <button class="primary" type="submit">Save authorization PIN</button><div class="feedback" role="status"></div>
+      </form>
+    </section>
+    <section class="map-column">
+      <div class="map-panel">
+        <canvas id="map" aria-label="Interactive Manila street map with illustrative graph connections" tabindex="0"></canvas>
+        <div class="map-head"><div class="map-tag"><span class="map-dot"></span><span id="map-mode">Loading Manila streets…</span></div><button class="map-retry" id="retry" hidden>Retry</button></div>
+        <div class="map-controls"><div class="compass">N<span>▲</span></div><button id="zoom-in" aria-label="Zoom in">+</button><button id="zoom-out" aria-label="Zoom out">−</button><button id="reset-map" aria-label="Reset map center">⊕</button></div>
+        <div id="map-popup" class="map-popup" hidden></div>
+        <div id="map-help" class="map-help" hidden></div>
+        <details class="legend"><summary>Map legend</summary><div><i class="line passable"></i>Passable road</div><div><i class="line flooded"></i>Flooded road</div><div><i class="line inaccessible"></i>Temporarily inaccessible</div><div><i class="line chosen"></i>Calculated path</div><div><i class="point"></i>Location / landmark</div></details>
+        <div class="map-credit" id="map-credit">© <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">OpenStreetMap contributors</a></div>
+        <div id="map-empty" class="map-empty" hidden>No mapped locations. Add coordinates to place locations on the map.</div>
+      </div>
+      <div id="unmapped" class="map-note" hidden></div>
+    </section>
+  </div>
+</main>
+</div>
+</body>
+</html>

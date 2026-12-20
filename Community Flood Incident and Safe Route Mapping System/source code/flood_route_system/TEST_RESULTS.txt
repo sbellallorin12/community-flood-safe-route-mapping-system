@@ -1,0 +1,41 @@
+test_demo (tests.test_system.GraphTests.test_demo) ... ok
+test_flood_filter_and_no_route (tests.test_system.GraphTests.test_flood_filter_and_no_route) ... ok
+test_persistence (tests.test_system.GraphTests.test_persistence) ... ok
+test_shortest_path (tests.test_system.GraphTests.test_shortest_path) ... ok
+test_validation (tests.test_system.GraphTests.test_validation) ... ok
+test_connections_view (tests.test_system.WebTests.test_connections_view) ... ok
+test_dashboard_and_assets (tests.test_system.WebTests.test_dashboard_and_assets) ... ok
+test_local_path_refresh (tests.test_system.WebTests.test_local_path_refresh) ... ok
+test_revised_dashboard (tests.test_system.WebTests.test_revised_dashboard) ... ok
+test_web_route_and_authorized_edit (tests.test_system.WebTests.test_web_route_and_authorized_edit) ... ok
+
+----------------------------------------------------------------------
+Ran 10 tests in 2.840s
+
+OK
+  GET /
+  GET /app.js
+  GET /
+  GET /style.css
+  GET /app.js
+  GET /api/network
+  GET /missing
+  POST /api/route
+  POST /api/route
+  GET /
+  GET /water.js
+  GET /app.js
+  GET /style.css
+  GET /pup.webp
+  POST /api/route
+  POST /api/set-pin
+  POST /api/set-pin
+  POST /api/location
+  POST /api/location
+  POST /api/location
+  POST /api/road
+  POST /api/status
+  POST /api/status
+  POST /api/route
+  POST /api/set-pin
+  POST /api/set-pin

@@ -1,0 +1,74 @@
+{
+  "Barangay Hall": [
+    14.5984,
+    120.9786
+  ],
+  "Main Street Corner": [
+    14.5967,
+    120.9831
+  ],
+  "Boulevard Junction": [
+    14.5791,
+    120.9822
+  ],
+  "Market Junction": [
+    14.603,
+    120.9765
+  ],
+  "Park Junction": [
+    14.5845,
+    120.9909
+  ],
+  "Church Junction": [
+    14.5998,
+    120.9849
+  ],
+  "Parish Church": [
+    14.6015,
+    120.9876
+  ],
+  "Fire Station": [
+    14.5947,
+    120.9907
+  ],
+  "Bridge Approach": [
+    14.5962,
+    120.9948
+  ],
+  "Riverside Corner": [
+    14.5915,
+    120.9883
+  ],
+  "Sample General Hospital": [
+    14.5721,
+    120.996
+  ],
+  "Intramuros": [
+    14.5916,
+    120.9737
+  ],
+  "Ermita": [
+    14.5824,
+    120.9784
+  ],
+  "Malate": [
+    14.5689,
+    120.9852
+  ],
+  "Roxas Blvd": [
+    14.571,
+    120.9804
+  ],
+  "Binondo": [
+    14.6035,
+    120.9748
+  ],
+  "Sampaloc": [
+    14.6072,
+    120.997
+  ],
+  "Evacuation Center": [
+    14.5797,
+    120.9992
+  ]
+}
